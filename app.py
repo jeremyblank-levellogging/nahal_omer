@@ -30,11 +30,16 @@ def render_dashboard():
     csv_text = fetch_csv_data()
     df = pd.read_csv(StringIO(csv_text))
 
+    # Fix 1: ignore the first data row
+    df = df.iloc[1:].copy()
+
     st.sidebar.success(f"Last Refreshed: {pd.Timestamp.now().strftime('%H:%M:%S')}")
 
     # Explicitly parse date/time and numeric columns
     df["Time"] = pd.to_datetime(df["Time"], format="%H:%M:%S %d/%m/%Y")
-    df["LL"] = pd.to_numeric(df["LL"], errors="coerce")
+
+    # Fix 2: replace missing/blank/non-numeric LL values with 0
+    df["LL"] = pd.to_numeric(df["LL"], errors="coerce").fillna(0)
 
     # Tag this data source for the legend (easy to add more stations later!)
     df["Station"] = "nachal omer"
@@ -151,3 +156,4 @@ def render_dashboard():
 
 
 render_dashboard()
+
