@@ -31,7 +31,7 @@ def render_dashboard():
     df = pd.read_csv(StringIO(csv_text))
 
     # Fix 1: ignore the first data row
-    df = df.iloc[1:].copy()
+    df = df.iloc[2:].copy()
 
     st.sidebar.success(f"Last Refreshed: {pd.Timestamp.now().strftime('%H:%M:%S')}")
 
