@@ -33,7 +33,7 @@ def render_dashboard():
     st.sidebar.success(f"Last Refreshed: {pd.Timestamp.now().strftime('%H:%M:%S')}")
 
     # Explicitly parse date/time and numeric columns
-    df["Time"] = pd.to_datetime(df["Time"], format="%d/%m/%Y %H:%M:%S")
+    df["Time"] = pd.to_datetime(df["Time"], format="%d/%m/%Y %H:%M")
     df["LL"] = pd.to_numeric(df["LL"], errors="coerce")
 
     # Tag this data source for the legend (easy to add more stations later!)
