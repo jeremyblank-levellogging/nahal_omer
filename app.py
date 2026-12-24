@@ -30,19 +30,30 @@ def render_dashboard():
     csv_text = fetch_csv_data()
     df = pd.read_csv(StringIO(csv_text))
 
-    # Fix 1: ignore the first data row
-    df = df.iloc[2:].copy()
-
     st.sidebar.success(f"Last Refreshed: {pd.Timestamp.now().strftime('%H:%M:%S')}")
 
-    # Explicitly parse date/time and numeric columns
-    df["Time"] = pd.to_datetime(df["Time"], format="%H:%M:%S %d/%m/%Y")
+    # Parse timestamps safely and drop rows with invalid dates
+    df["Time"] = pd.to_datetime(
+        df["Time"], format="%H:%M:%S %d/%m/%Y", errors="coerce"
+    )
+    df = df.dropna(subset=["Time"]).copy()
 
-    # Fix 2: replace missing/blank/non-numeric LL values with 0
+    # Ignore bad telemetry rows stamped in year 2106
+    bad_year_count = int((df["Time"].dt.year == 2106).sum())
+    df = df[df["Time"].dt.year != 2106].copy()
+
+    if bad_year_count > 0:
+      st.sidebar.caption(f"Ignored {bad_year_count} row(s) from year 2106.")
+
+    # Replace missing/blank/non-numeric LL values with 0
     df["LL"] = pd.to_numeric(df["LL"], errors="coerce").fillna(0)
 
     # Tag this data source for the legend (easy to add more stations later!)
     df["Station"] = "nachal omer"
+
+    if df.empty:
+      st.warning("No valid rows remaining after filtering.")
+      return
 
     # --- SIDEBAR TIME FRAME SELECTOR ---
     st.sidebar.markdown("### Dashboard Controls")
